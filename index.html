@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema de Pruebas API</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; padding: 50px; }
+        .card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 400px; }
+        h2 { color: #1a73e8; margin-top: 0; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; margin-top: 10px; }
+        .btn-primary { background-color: #1a73e8; color: white; }
+        .btn-primary:hover { background-color: #1557b0; }
+        .hidden { display: none; }
+        .success-msg { color: #28a745; font-size: 0.9em; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div id="sectionRegistro">
+        <h2>Crear Cuenta</h2>
+        <input type="text" id="regNombre" placeholder="Nombre completo">
+        <input type="email" id="regCorreo" placeholder="Correo electrónico">
+        <input type="password" id="regClave1" placeholder="Contraseña">
+        <input type="password" id="regClave2" placeholder="Repetir contraseña">
+        <button class="btn-primary" onclick="ejecutarRegistro()">Registrarme</button>
+    </div>
+
+    <div id="sectionLogin" class="hidden">
+        <h2>Iniciar Sesión</h2>
+        <p class="success-msg">¡Registro exitoso! Ahora ingresa.</p>
+        <input type="email" id="logCorreo" placeholder="Correo registrado">
+        <input type="password" id="logClave" placeholder="Contraseña">
+        <button class="btn-primary" onclick="ejecutarLogin()">Entrar</button>
+    </div>
+
+    <div id="sectionHome" class="hidden">
+        <h2 id="saludo"></h2>
+        <p>Has iniciado sesión correctamente en el sistema.</p>
+        <button onclick="location.reload()">Cerrar Sesión</button>
+    </div>
+</div>
+
+<script>
+    // 1. DICCIONARIO DE RUTAS (Configuración centralizada)
+    const API = {
+        BASE_URL: 'http://localhost:3000/api',
+        endpoints: {
+            usuarios: '/usuarios/registro',
+            login: '/login'
+        }
+    };
+
+    // FUNCIÓN DE REGISTRO
+    async function ejecutarRegistro() {
+        const datos = {
+            nombre: document.getElementById('regNombre').value,
+            correo: document.getElementById('regCorreo').value,
+            clave1: document.getElementById('regClave1').value,
+            clave2: document.getElementById('regClave2').value
+        };
+
+        // 2. Armamos la URL usando nuestro objeto de configuración
+        const urlRegistro = API.BASE_URL + API.endpoints.usuarios;
+
+        try {
+            const res = await fetch(urlRegistro, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(datos)
+            });
+            const result = await res.json();
+
+            if (res.ok) {
+                document.getElementById('sectionRegistro').classList.add('hidden');
+                document.getElementById('sectionLogin').classList.remove('hidden');
+            } else {
+                alert(result.error);
+            }
+        } catch (e) { alert("Error de conexión"); }
+    }
+
+    // FUNCIÓN DE LOGIN
+    async function ejecutarLogin() {
+        const correo = document.getElementById('logCorreo').value;
+        const clave = document.getElementById('logClave').value;
+
+        // 2. Armamos la URL usando nuestro objeto de configuración
+        const urlLogin = API.BASE_URL + API.endpoints.login;
+
+        try {
+            const res = await fetch(urlLogin, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ correo, clave })
+            });
+            const result = await res.json();
+
+            if (res.ok) {
+                document.getElementById('sectionLogin').classList.add('hidden');
+                document.getElementById('sectionHome').classList.remove('hidden');
+                document.getElementById('saludo').innerText = `Hola, ${result.usuario.nombre}`;
+            } else {
+                alert(result.error);
+            }
+        } catch (e) { alert("Error en el login"); }
+    }
+</script>
+
+</body>
+</html>
